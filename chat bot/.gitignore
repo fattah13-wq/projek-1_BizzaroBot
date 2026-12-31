@@ -1,0 +1,17 @@
+# File konfigurasi rahasia
+.env
+
+# File sementara Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Database lokal (dapat berisi data pelanggan)
+*.db
+*.sqlite
+*.sqlite3
+Data/umkm.db
+
+#freebuff
+.freebuff
