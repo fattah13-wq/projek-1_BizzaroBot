@@ -1,7 +1,4 @@
 
-import os
-import json
-import telebot
 from datetime import datetime
 
 
@@ -11,28 +8,21 @@ def daftar_handler_penilaian(bot, layanan):
     bersihkan_step = layanan["bersihkan_step"]
     daftarkan_step = layanan["daftarkan_step"]
     tangani_perintah = layanan["tangani_perintah"]
-    lokasi_project = layanan["lokasi_project"]
 
-    # Lokasi file penyimpanan penilaian
-    lokasi_penilaian = os.path.join(
-        lokasi_project,
-        "Data",
-        "penilaian.json"
-    )
+    append_record_compat = layanan["append_record_compat"]
 
-    def simpan_data_penilaian(nilai):
-        with open(lokasi_penilaian, "r", encoding="utf-8") as file:
-            data = json.load(file)
+    # Menyimpan data penilaian ke database
+    def simpan_data_penilaian(nilai, message):
 
         data_baru = {
             "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "nilai": int(nilai)
+            "nilai": int(nilai),
+            "chat_id": message.chat.id,
+            "user_id": message.from_user.id,
+            "username": message.from_user.username
         }
 
-        data.append(data_baru)
-
-        with open(lokasi_penilaian, "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4, ensure_ascii=False)
+        append_record_compat("penilaian.json", data_baru)
 
     # Layanan penilaian (/penilaian)
     @bot.message_handler(commands=['penilaian'])
@@ -52,46 +42,36 @@ def daftar_handler_penilaian(bot, layanan):
         daftarkan_step(pertanyaan, simpan_penilaian)
 
     def simpan_penilaian(message):
+
         if tangani_perintah(message):
             return
 
-        nilai = (message.text or "").strip()
+        try:
+            nilai = int(message.text.strip())
 
-        if nilai in ["1", "2", "3", "4", "5"]:
-            bersihkan_step(message.chat.id)
-            simpan_data_penilaian(nilai)
+            if 1 <= nilai <= 5:
+                simpan_data_penilaian(nilai, message)
 
-            markup = telebot.types.InlineKeyboardMarkup()
-            markup.add(
-                telebot.types.InlineKeyboardButton(
-                    "Lihat Produk",
-                    callback_data="buka_barang"
+                bot.reply_to(
+                    message,
+                    "Terima kasih atas penilaian yang diberikan!\n"
+                    "Penilaian kamu sangat berarti bagi BIZZARO."
                 )
-            )
 
+                print("Penilaian pelanggan:", nilai)
+
+            else:
+                raise ValueError
+
+        except (ValueError, AttributeError):
             bot.reply_to(
-                message,
-                "Terima kasih atas penilaian yang diberikan!\n\n"
-                "Masukan Anda sangat berarti bagi peningkatan "
-                "pelayanan BIZZARO.",
-                reply_markup=markup
-            )
-
-            print("Penilaian pelanggan:", nilai)
-
-        else:
-            pesan = bot.reply_to(
                 message,
                 "Maaf, penilaian tidak valid.\n"
                 "Silakan masukkan angka 1 sampai 5."
             )
 
-            daftarkan_step(
-                pesan,
-                simpan_penilaian
-            )
+            daftarkan_step(message, simpan_penilaian)
 
-    # Mengembalikan fungsi agar bisa digunakan modul lain
     return {
         "tanya_penilaian": tanya_penilaian,
         "simpan_penilaian": simpan_penilaian

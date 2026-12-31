@@ -1,5 +1,4 @@
-import os
-import json
+
 from datetime import datetime
 
 
@@ -10,10 +9,9 @@ def daftar_handler_komplain(bot, layanan):
     daftarkan_step = layanan["daftarkan_step"]
     tangani_perintah = layanan["tangani_perintah"]
 
-    lokasi_project = layanan["lokasi_project"]
-
     buat_markup_whatsapp = layanan["buat_markup_whatsapp"]
     pesan_whatsapp_komplain = layanan["pesan_whatsapp_komplain"]
+    append_record_compat = layanan["append_record_compat"]
 
     simpan_penilaian = layanan["simpan_penilaian"]
 
@@ -46,34 +44,17 @@ def daftar_handler_komplain(bot, layanan):
 
         isi_komplain = message.text.strip()
 
-        # Lokasi file penyimpanan komplain
-        lokasi_file = os.path.join(
-            lokasi_project,
-            "Data",
-            "komplain.json"
-        )
-
-        # Membaca data komplain yang sudah ada
-        with open(lokasi_file, "r", encoding="utf-8") as file:
-            data_komplain = json.load(file)
-
         # Membuat data komplain baru
         komplain_baru = {
             "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "isi_komplain": isi_komplain
+            "isi_komplain": isi_komplain,
+            "chat_id": message.chat.id,
+            "user_id": message.from_user.id,
+            "username": message.from_user.username
         }
 
-        # Menambahkan komplain ke daftar
-        data_komplain.append(komplain_baru)
-
-        # Menyimpan kembali ke JSON
-        with open(lokasi_file, "w", encoding="utf-8") as file:
-            json.dump(
-                data_komplain,
-                file,
-                indent=4,
-                ensure_ascii=False
-            )
+        # Menyimpan komplain ke database SQLite
+        append_record_compat("komplain.json", komplain_baru)
 
         markup = buat_markup_whatsapp(
             pesan_whatsapp_komplain(isi_komplain),
@@ -122,6 +103,6 @@ def daftar_handler_komplain(bot, layanan):
             simpan_penilaian
         )
 
-        return {
+    return {
         "tanya_komplain": tanya_komplain
     }

@@ -4,6 +4,13 @@ import re
 import json
 import telebot
 
+# Menghubungkan modul database
+from src.database import (
+    init_db,
+    get_inventory_legacy,
+    get_faq_legacy,
+    append_record_compat
+)
 from datetime import datetime
 from urllib.parse import quote
 from dotenv import load_dotenv
@@ -19,6 +26,17 @@ from codebase.admin import daftar_handler_admin
 
 # Menentukan lokasi folder project
 lokasi_project = os.path.dirname(os.path.abspath(__file__))
+# Menyiapkan database SQLite
+DB_PATH = os.path.join(
+    lokasi_project,
+    "Data",
+    "umkm.db"
+)
+
+init_db(
+    db_path=DB_PATH,
+    base_dir=lokasi_project
+)
 
 # Mengambil konfigurasi dari file .env
 load_dotenv(os.path.join(lokasi_project, ".env"))
@@ -40,17 +58,9 @@ except Exception as e:
 
 
 # MEMBACA DATA PRODUK
+# MEMBACA DATA PRODUK DARI SQLITE
 def ambil_data_barang():
-    lokasi_file = os.path.join(
-        lokasi_project,
-        "Data",
-        "stock_barang.json"
-    )
-
-    with open(lokasi_file, "r", encoding="utf-8") as file:
-        data = json.load(file)
-
-    return data["barang"]
+    return get_inventory_legacy(db_path=DB_PATH)
 
 
 daftar_barang = ambil_data_barang()
@@ -58,32 +68,11 @@ daftar_barang = ambil_data_barang()
 
 # KONFIGURASI TOKO
 def ambil_konfigurasi_toko():
-    lokasi_file = os.path.join(
-        lokasi_project,
-        "Data",
-        "stock_barang.json"
-    )
-
-    with open(lokasi_file, "r", encoding="utf-8") as file:
-        data = json.load(file)
-
     return {
-        "shopee_store_url": data.get(
-            "shopee_store_url",
-            os.getenv("SHOPEE_STORE_URL")
-        ),
-        "tokopedia_store_url": data.get(
-            "tokopedia_store_url",
-            os.getenv("TOKOPEDIA_STORE_URL")
-        ),
-        "shopee_product_url": data.get(
-            "shopee_product_url",
-            os.getenv("SHOPEE_PRODUCT_URL")
-        ),
-        "tokopedia_product_url": data.get(
-            "tokopedia_product_url",
-            os.getenv("TOKOPEDIA_PRODUCT_URL")
-        )
+        "shopee_store_url": os.getenv("SHOPEE_STORE_URL"),
+        "tokopedia_store_url": os.getenv("TOKOPEDIA_STORE_URL"),
+        "shopee_product_url": os.getenv("SHOPEE_PRODUCT_URL"),
+        "tokopedia_product_url": os.getenv("TOKOPEDIA_PRODUCT_URL")
     }
 
 
@@ -100,16 +89,10 @@ KELOMPOK_USIA_KATEGORI = {
 
 
 
-# MEMBACA DATA FAQ
-def ambil_data_faq():
-    lokasi_file = os.path.join(
-        lokasi_project,
-        "Data",
-        "faq.json"
-    )
 
-    with open(lokasi_file, "r", encoding="utf-8") as file:
-        return json.load(file)
+# MEMBACA DATA FAQ DARI SQLITE
+def ambil_data_faq():
+    return get_faq_legacy(db_path=DB_PATH)
 
 
 daftar_faq = ambil_data_faq()
@@ -239,7 +222,10 @@ def pesan_whatsapp_komplain(isi_komplain):
 # KONFIGURASI GAMBAR PRODUK
 LOKASI_GAMBAR_PRODUK = os.path.join(
     lokasi_project,
-    "assets"
+    "src",
+    "assets",
+    "foto",
+    "products"
 )
 
 PREFIKS_GAMBAR_KATEGORI = {
@@ -390,6 +376,7 @@ layanan = {
     "akhiri_interaksi": akhiri_interaksi,
 
     "lokasi_project": lokasi_project,
+    "append_record_compat": append_record_compat,
 
     "daftar_barang": daftar_barang,
     "KELOMPOK_USIA_KATEGORI": KELOMPOK_USIA_KATEGORI,
