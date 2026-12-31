@@ -15,3 +15,8 @@ def daftar_menu(bot):
             "5. /admin - Hubungi admin\n\n"
             "Silakan pilih layanan yang kamu butuhkan."
         )
+
+        
+    return {
+        "sapa_user": sapa_user
+    }

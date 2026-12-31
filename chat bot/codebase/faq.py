@@ -332,3 +332,7 @@ def daftar_handler_faq(bot, layanan):
             pesan_lanjutan,
             proses_pertanyaan_bebas
         )
+
+    return {
+        "mulai_faq": mulai_faq
+    }

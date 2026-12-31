@@ -376,7 +376,7 @@ def daftar_handler_barang(bot, layanan):
 
         return markup
 
-     # Menambah fungsi pendukung pencarian 
+    # Menambah fungsi pendukung pencarian 
     tangani_perintah = layanan["tangani_perintah"]
     akhiri_interaksi = layanan["akhiri_interaksi"]
 
@@ -459,3 +459,11 @@ def daftar_handler_barang(bot, layanan):
             cari_barang,
             kategori_dipilih
         )
+
+    return {
+        "mulai_cari_barang": mulai_cari_barang,
+        "buka_menu_barang": buka_menu_barang,
+        "buat_markup_marketplace": buat_markup_marketplace,
+        "daftar_tombol_beli_produk": daftar_tombol_beli_produk,
+        "daftar_tombol_toko": daftar_tombol_toko
+    }

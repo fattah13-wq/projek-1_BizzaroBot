@@ -121,3 +121,7 @@ def daftar_handler_komplain(bot, layanan):
             pertanyaan,
             simpan_penilaian
         )
+
+        return {
+        "tanya_komplain": tanya_komplain
+    }
