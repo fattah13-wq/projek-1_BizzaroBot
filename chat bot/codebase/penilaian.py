@@ -1,5 +1,6 @@
 
 from datetime import datetime
+import telebot
 
 
 def daftar_handler_penilaian(bot, layanan):
@@ -52,10 +53,19 @@ def daftar_handler_penilaian(bot, layanan):
             if 1 <= nilai <= 5:
                 simpan_data_penilaian(nilai, message)
 
+                markup = telebot.types.InlineKeyboardMarkup()
+                markup.add(
+                    telebot.types.InlineKeyboardButton(
+                        "Lihat Produk",
+                        callback_data="buka_barang"
+                    )
+                )
+
                 bot.reply_to(
                     message,
                     "Terima kasih atas penilaian yang diberikan!\n"
-                    "Penilaian kamu sangat berarti bagi BIZZARO."
+                    "Penilaian kamu sangat berarti bagi BIZZARO.",
+                    reply_markup=markup
                 )
 
                 print("Penilaian pelanggan:", nilai)

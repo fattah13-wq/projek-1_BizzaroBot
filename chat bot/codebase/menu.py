@@ -12,7 +12,8 @@ def daftar_menu(bot):
             "2. /faq - FAQ / Informasi layanan\n"
             "3. /komplain - Sampaikan keluhan\n"
             "4. /penilaian - Berikan penilaian layanan\n"
-            "5. /admin - Hubungi admin\n\n"
+            "5. /admin - Hubungi admin\n"
+            "6. /selesai - Akhiri layanan\n\n"
             "Silakan pilih layanan yang kamu butuhkan."
         )
 

@@ -12,7 +12,6 @@ from src.database import (
 )
 from src.config import ambil_konfigurasi_toko
 from src.product_images import product_photo_path
-from datetime import datetime
 from urllib.parse import quote
 from dotenv import load_dotenv
 
@@ -95,6 +94,26 @@ def ambil_data_faq():
 
 
 daftar_faq = ambil_data_faq()
+
+
+def validasi_data_awal():
+    """Pastikan bot tidak mulai dengan katalog atau FAQ kosong."""
+    masalah = []
+    if not daftar_barang:
+        masalah.append("katalog produk kosong")
+    if not daftar_faq:
+        masalah.append("FAQ kosong")
+    if masalah:
+        pesan = (
+            "DATA BELUM SIAP: " + ", ".join(masalah) + ". "
+            "Periksa Data/stock_barang.json dan Data/faq.json, lalu jalankan: "
+            "python3 scripts/migrate_json_to_sqlite.py"
+        )
+        print(pesan)
+        raise RuntimeError(pesan)
+
+
+validasi_data_awal()
 
 
 JUDUL_KATEGORI_FAQ = {
@@ -304,6 +323,15 @@ def selesai_layanan(message):
     akhiri_interaksi(message)
 
 
+# MENYIMPAN DATA KE DATABASE AKTIF (DB_PATH)
+def simpan_record(nama_file, record):
+    return append_record_compat(
+        nama_file,
+        record,
+        db_path=DB_PATH
+    )
+
+
 # MENGHUBUNGKAN SEMUA MODUL
 # Menyiapkan fungsi dan data untuk setiap modul
 layanan = {
@@ -313,7 +341,7 @@ layanan = {
     "akhiri_interaksi": akhiri_interaksi,
 
     "lokasi_project": lokasi_project,
-    "append_record_compat": append_record_compat,
+    "append_record_compat": simpan_record,
 
     "daftar_barang": daftar_barang,
     "KELOMPOK_USIA_KATEGORI": KELOMPOK_USIA_KATEGORI,
