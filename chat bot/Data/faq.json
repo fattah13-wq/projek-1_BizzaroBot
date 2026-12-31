@@ -1,0 +1,261 @@
+{
+    "pemesanan": {
+        "pertanyaan": [
+            "Bagaimana cara memesan produk?",
+            "Apakah bisa memesan secara online?",
+            "Apakah bisa menerima pesanan khusus?"
+        ],
+        "kata_kunci": [
+            [
+                "cara memesan",
+                "cara pesan",
+                "cara order",
+                "cara beli",
+                "cara membeli",
+                "memesan produk",
+                "pesan produk",
+                "order produk",
+                "beli produk",
+                "ingin memesan",
+                "mau pesan"
+            ],
+            [
+                "memesan online",
+                "pesan online",
+                "order online",
+                "pembelian online",
+                "beli online",
+                "pemesanan online",
+                "memesan secara online",
+                "pesan secara online",
+                "order secara online",
+                "beli secara online",
+                "pembelian secara online",
+                "bisa order online",
+                "apakah bisa online",
+                "jual online"
+            ],
+            [
+                "pesanan khusus",
+                "order khusus",
+                "custom",
+                "kustom",
+                "request khusus",
+                "pesan khusus",
+                "special order",
+                "pesanan sesuai permintaan",
+                "bisa custom",
+                "pesan custom"
+            ]
+        ],
+        "jawaban": [
+            "Untuk melakukan pembelian, silakan kunjungi salah satu marketplace resmi BIZZARO berikut.",
+            "Ya, pembelian online dapat dilakukan melalui Shopee dan Tokopedia.\n\nSilakan pilih marketplace yang ingin digunakan melalui tombol berikut.",
+            "Untuk pesanan khusus, silakan hubungi admin BIZZARO melalui WhatsApp agar kebutuhan dan detail pesanan dapat dibicarakan lebih lanjut."
+        ]
+    },
+    "pembayaran": {
+        "pertanyaan": [
+            "Metode pembayaran apa saja yang tersedia?",
+            "Bagaimana cara melakukan pembayaran?"
+        ],
+        "kata_kunci": [
+            [
+                "metode pembayaran",
+                "metode bayar",
+                "jenis pembayaran",
+                "pilihan pembayaran",
+                "pembayaran apa saja",
+                "bayar pakai apa",
+                "pembayaran tersedia"
+            ],
+            [
+                "cara melakukan pembayaran",
+                "cara bayar",
+                "cara membayar",
+                "langkah pembayaran",
+                "tata cara pembayaran",
+                "bagaimana bayar",
+                "cara transfer",
+                "panduan pembayaran"
+            ]
+        ],
+        "jawaban": [
+            "Untuk pembelian reguler, metode pembayaran mengikuti pilihan yang tersedia di marketplace terkait. Untuk pesanan khusus, metode pembayaran dapat dikoordinasikan langsung dengan admin BIZZARO.",
+            "Untuk pembelian melalui Shopee atau Tokopedia, ikuti petunjuk pembayaran yang tersedia pada aplikasi masing-masing. Untuk pesanan khusus, silakan koordinasikan dengan admin BIZZARO melalui WhatsApp."
+        ]
+    },
+    "pengiriman": {
+        "pertanyaan": [
+            "Apakah melayani pengiriman?",
+            "Berapa lama proses pengiriman?"
+        ],
+        "kata_kunci": [
+            [
+                "melayani pengiriman",
+                "bisa kirim",
+                "apakah bisa dikirim",
+                "layanan pengiriman",
+                "kirim ke",
+                "pengiriman tersedia",
+                "bisa dikirim",
+                "dikirim ke",
+                "jasa pengiriman",
+                "pakai kurir",
+                "kurir apa",
+                "ongkir",
+                "ongkos kirim"
+            ],
+            [
+                "lama pengiriman",
+                "lama proses pengiriman",
+                "berapa lama pengiriman",
+                "estimasi pengiriman",
+                "estimasi kirim",
+                "waktu pengiriman",
+                "berapa hari",
+                "lama kirim",
+                "proses pengiriman",
+                "pengiriman berapa lama",
+                "sampai berapa hari",
+                "durasi pengiriman"
+            ]
+        ],
+        "jawaban": [
+            "Pengiriman dilakukan melalui jasa pengiriman yang tersedia pada marketplace Shopee dan Tokopedia. Bot Telegram ini berfungsi sebagai sarana informasi produk dan pelayanan pelanggan.",
+            "Estimasi pengiriman mengikuti jasa pengiriman dan ketentuan marketplace yang digunakan. Silakan periksa estimasi dan status pengiriman melalui aplikasi marketplace terkait."
+        ]
+    },
+    "produk": {
+        "pertanyaan": [
+            "Apa saja jenis jas hujan yang tersedia?",
+            "Apakah tersedia berbagai warna?",
+            "Bagaimana cara mengetahui stok produk?"
+        ],
+        "kata_kunci": [
+            [
+                "jenis jas hujan",
+                "jenis produk",
+                "macam jas hujan",
+                "jenis mantol",
+                "jenis ponco",
+                "jenis setelan",
+                "produk apa saja",
+                "model jas hujan",
+                "varian produk",
+                "pilihan produk",
+                "jas hujan apa saja",
+                "jenis jas hujan tersedia"
+            ],
+            [
+                "pilihan warna",
+                "variasi warna",
+                "berbagai warna",
+                "ada warna apa",
+                "warna apa saja",
+                "tersedia warna",
+                "macam warna",
+                "warna tersedia",
+                "ada warna",
+                "warna produk",
+                "varian warna"
+            ],
+            [
+                "mengetahui stok",
+                "cek stok",
+                "cek ketersediaan",
+                "ketersediaan produk",
+                "stok produk",
+                "stok barang",
+                "stok tersedia",
+                "apakah stok",
+                "cara cek stok",
+                "informasi stok",
+                "stok tersisa",
+                "stok masih ada",
+                "barang ready",
+                "ready atau tidak"
+            ]
+        ],
+        "jawaban": [
+            "BIZZARO menyediakan beberapa jenis jas hujan, yaitu Setelan Dewasa, Ponco, Setelan Anak, dan Ponco Celana Anak. Silakan buka menu Informasi Produk untuk melihat foto dan detail masing-masing produk.",
+            "Pilihan warna dapat berubah mengikuti ketersediaan produk. Untuk mengetahui pilihan warna terbaru, silakan periksa katalog Shopee atau Tokopedia maupun hubungi admin BIZZARO melalui WhatsApp.",
+            "Untuk mengetahui ketersediaan produk terbaru, silakan periksa halaman produk di Shopee atau Tokopedia. Informasi stok pada marketplace dapat berbeda dengan informasi umum yang ditampilkan oleh bot."
+        ]
+    },
+    "layanan": {
+        "pertanyaan": [
+            "Bagaimana cara bot ini bekerja?",
+            "Kapan layanan pelanggan tersedia?",
+            "Bagaimana cara menghubungi admin?",
+            "Bagaimana jika pertanyaan saya tidak tersedia di FAQ?"
+        ],
+        "kata_kunci": [
+            [
+                "cara bot bekerja",
+                "bot ini bekerja",
+                "cara menggunakan bot",
+                "cara pakai bot",
+                "panduan bot",
+                "fungsi bot",
+                "cara kerja bot",
+                "cara menggunakan",
+                "bagaimana cara kerja",
+                "cara pakai layanan",
+                "mengakhiri bot",
+                "cara mengakhiri"
+            ],
+            [
+                "layanan pelanggan tersedia",
+                "kapan layanan",
+                "jam layanan",
+                "jam operasional",
+                "jam buka",
+                "layanan buka",
+                "waktu operasional",
+                "layanan pelanggan",
+                "kapan buka",
+                "jam kerja",
+                "buka jam berapa",
+                "layanan tersedia",
+                "cs online",
+                "admin online",
+                "jam admin"
+            ],
+            [
+                "menghubungi admin",
+                "hubungi admin",
+                "kontak admin",
+                "nomor admin",
+                "cara menghubungi",
+                "whatsapp admin",
+                "wa admin",
+                "chat admin",
+                "kontak cs",
+                "hubungi cs",
+                "mau chat admin",
+                "menghubungi cs"
+            ],
+            [
+                "tidak tersedia di faq",
+                "tidak ada di faq",
+                "belum ada di faq",
+                "tidak ada dalam faq",
+                "pertanyaan saya tidak",
+                "tidak ditemukan di faq",
+                "tidak ada jawabannya",
+                "pertanyaan tidak tersedia",
+                "tidak dijawab",
+                "belum terjawab",
+                "pertanyaan saya belum",
+                "tidak ada jawaban"
+            ]
+        ],
+        "jawaban": [
+            "Gunakan tombol yang tersedia untuk memilih layanan dan melihat informasi yang dibutuhkan. Ketik /selesai apabila ingin mengakhiri penggunaan bot.",
+            "Pelayanan diupayakan setiap hari pada pukul 08.00–17.00 WIB. Pesan di luar jam tersebut tetap dapat dikirim, tetapi respons mungkin membutuhkan waktu lebih lama.",
+            "Silakan tekan tombol Hubungi Admin untuk melanjutkan komunikasi dengan admin BIZZARO melalui WhatsApp.",
+            "Maaf, informasi yang Anda cari belum tersedia dalam FAQ. Silakan hubungi admin BIZZARO melalui WhatsApp untuk mendapatkan bantuan lebih lanjut."
+        ]
+    }
+}

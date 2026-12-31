@@ -1,0 +1,201 @@
+{
+    "shopee_store_url": "https://id.shp.ee/jBKbfEjb",
+    "tokopedia_store_url": "https://www.tokopedia.com/bizaro-mall",
+    "shopee_product_url": "https://shopee.co.id/BIZZARO-Jas-Hujan-FULL-SEALLER-Pria-Wanita-Raincoat-Setelan-Celana-Waterproof-Tebal-Kuat-Anti-Rembes-i.877940144.40301066207?extraParams={%22display_model_id%22%3A208520157141%2C%22model_selection_logic%22%3A3}&image_ids=id-11134207-822wl-moiwhmn2d81t5d",
+    "tokopedia_product_url": "https://www.tokopedia.com/bizaro-mall/bizaro-jas-hujan-setelan-full-sealler-bahan-tebal-dan-nyaman-dipakai-untuk-pria-dan-wanita-1736286113975010933-1737656413018752629?extParam=src%3Dshop%26whid%3D19840047&aff_unique_id=&channel=others&chain_key=",
+    "next_id": 5,
+    "barang": [
+        {
+            "id": 1,
+            "nama": "Setelan Dewasa",
+            "kategori": "Setelan Dewasa",
+            "kelompok_usia": "Dewasa",
+            "shopee_product_url": "",
+            "tokopedia_product_url": "",
+            "harga": 85000,
+            "ukuran": "",
+            "warna": [
+                {
+                    "nama": "Hitam",
+                    "stok": 10
+                },
+                {
+                    "nama": "Krem",
+                    "stok": 10
+                },
+                {
+                    "nama": "Sage",
+                    "stok": 10
+                },
+                {
+                    "nama": "Dusty Pink",
+                    "stok": 10
+                },
+                {
+                    "nama": "Lilac",
+                    "stok": 10
+                },
+                {
+                    "nama": "Army",
+                    "stok": 10
+                },
+                {
+                    "nama": "Blue Sky",
+                    "stok": 10
+                },
+                {
+                    "nama": "Burgundy",
+                    "stok": 10
+                },
+                {
+                    "nama": "Navy",
+                    "stok": 10
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "nama": "Ponco",
+            "kategori": "Ponco",
+            "kelompok_usia": "Dewasa",
+            "shopee_product_url": "https://shopee.co.id/BIZZARO-Jas-Hujan-FULL-SEALLER-Pria-Wanita-Raincoat-Setelan-Celana-Waterproof-Tebal-Kuat-Anti-Rembes-i.877940144.40301066207?extraParams={%22display_model_id%22%3A208520157141%2C%22model_selection_logic%22%3A3}&image_ids=id-11134207-822wl-moiwhmn2d81t5d",
+            "tokopedia_product_url": "https://www.tokopedia.com/bizaro-mall/bizaro-jas-hujan-setelan-full-sealler-bahan-tebal-dan-nyaman-dipakai-untuk-pria-dan-wanita-1736286113975010933-1737656413018752629?extParam=src%3Dshop%26whid%3D19840047&aff_unique_id=&channel=others&chain_key=",
+            "harga": 80000,
+            "ukuran": "",
+            "warna": [
+                {
+                    "nama": "Hitam",
+                    "stok": 10
+                },
+                {
+                    "nama": "Krem",
+                    "stok": 10
+                },
+                {
+                    "nama": "Sage",
+                    "stok": 10
+                },
+                {
+                    "nama": "Dusty Pink",
+                    "stok": 10
+                },
+                {
+                    "nama": "Lilac",
+                    "stok": 10
+                },
+                {
+                    "nama": "Army",
+                    "stok": 10
+                },
+                {
+                    "nama": "Blue Sky",
+                    "stok": 10
+                },
+                {
+                    "nama": "Burgundy",
+                    "stok": 10
+                },
+                {
+                    "nama": "Navy",
+                    "stok": 10
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "nama": "Setelan Anak",
+            "kategori": "Setelan Anak",
+            "kelompok_usia": "Anak-anak",
+            "shopee_product_url": "",
+            "tokopedia_product_url": "",
+            "harga": 75000,
+            "ukuran": "",
+            "warna": [
+                {
+                    "nama": "Hitam",
+                    "stok": 10
+                },
+                {
+                    "nama": "Krem",
+                    "stok": 10
+                },
+                {
+                    "nama": "Sage",
+                    "stok": 10
+                },
+                {
+                    "nama": "Dusty Pink",
+                    "stok": 10
+                },
+                {
+                    "nama": "Lilac",
+                    "stok": 10
+                },
+                {
+                    "nama": "Army",
+                    "stok": 10
+                },
+                {
+                    "nama": "Blue Sky",
+                    "stok": 10
+                },
+                {
+                    "nama": "Burgundy",
+                    "stok": 10
+                },
+                {
+                    "nama": "Navy",
+                    "stok": 10
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "nama": "Ponco Celana Anak",
+            "kategori": "Ponco Celana Anak",
+            "kelompok_usia": "Anak-anak",
+            "shopee_product_url": "",
+            "tokopedia_product_url": "",
+            "harga": 75000,
+            "ukuran": "",
+            "warna": [
+                {
+                    "nama": "Hitam",
+                    "stok": 10
+                },
+                {
+                    "nama": "Krem",
+                    "stok": 10
+                },
+                {
+                    "nama": "Sage",
+                    "stok": 10
+                },
+                {
+                    "nama": "Dusty Pink",
+                    "stok": 10
+                },
+                {
+                    "nama": "Lilac",
+                    "stok": 10
+                },
+                {
+                    "nama": "Army",
+                    "stok": 10
+                },
+                {
+                    "nama": "Blue Sky",
+                    "stok": 10
+                },
+                {
+                    "nama": "Burgundy",
+                    "stok": 10
+                },
+                {
+                    "nama": "Navy",
+                    "stok": 10
+                }
+            ]
+        }
+    ]
+}
