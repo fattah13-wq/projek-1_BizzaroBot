@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS products (
     name         TEXT NOT NULL,
     description  TEXT NOT NULL DEFAULT '',
     size_text    TEXT NOT NULL DEFAULT '',
+    age_group    TEXT NOT NULL DEFAULT '',
+    shopee_product_url   TEXT NOT NULL DEFAULT '',
+    tokopedia_product_url TEXT NOT NULL DEFAULT '',
     price        INTEGER CHECK (price IS NULL OR price >= 0),
     stock        INTEGER CHECK (stock IS NULL OR stock >= 0),
     is_active    INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
@@ -208,6 +211,14 @@ def init_db(db_path: str | Path | None = None, base_dir: str | Path | None = Non
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(product_assets)")}
         if "asset_kind" not in columns:
             conn.execute("ALTER TABLE product_assets ADD COLUMN asset_kind TEXT NOT NULL DEFAULT 'product'")
+        product_columns = {row["name"] for row in conn.execute("PRAGMA table_info(products)")}
+        for column, definition in (
+            ("age_group", "TEXT NOT NULL DEFAULT ''"),
+            ("shopee_product_url", "TEXT NOT NULL DEFAULT ''"),
+            ("tokopedia_product_url", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if column not in product_columns:
+                conn.execute(f"ALTER TABLE products ADD COLUMN {column} {definition}")
         conn.execute("""UPDATE product_assets SET asset_kind = CASE
             WHEN relative_path LIKE 'src/assets/foto/brand/%' THEN 'brand'
             WHEN relative_path LIKE 'src/assets/foto/model/%' THEN 'model'
@@ -278,19 +289,29 @@ def _upsert_product(conn: sqlite3.Connection, item: dict[str, Any], index: int) 
     category_id = _upsert_category(conn, category_name)
     size_text = _text(item.get("ukuran"))
     description = _text(item.get("deskripsi") or item.get("keterangan"))
+    age_group = _text(item.get("kelompok_usia"))
+    shopee_product_url = _text(item.get("shopee_product_url"))
+    tokopedia_product_url = _text(item.get("tokopedia_product_url"))
     price = _as_int(item.get("harga"))
     stock = _as_int(item.get("stok"))
     # Keep zero as a recorded value; the bot can present it as an unverified/out-of-stock value.
     external_key = _legacy_product_key(item, index)
     now = _now()
     conn.execute(
-        """INSERT INTO products(external_key, category_id, name, description, size_text, price, stock, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """INSERT INTO products(external_key, category_id, name, description, size_text,
+                               age_group, shopee_product_url, tokopedia_product_url,
+                               price, stock, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(external_key) DO UPDATE SET
              category_id=excluded.category_id, name=excluded.name,
              description=excluded.description, size_text=excluded.size_text,
+             age_group=excluded.age_group,
+             shopee_product_url=excluded.shopee_product_url,
+             tokopedia_product_url=excluded.tokopedia_product_url,
              price=excluded.price, stock=excluded.stock, updated_at=excluded.updated_at""",
-        (external_key, category_id, name, description, size_text, price, stock, now),
+        (external_key, category_id, name, description, size_text,
+         age_group, shopee_product_url, tokopedia_product_url,
+         price, stock, now),
     )
     product_row = conn.execute("SELECT id FROM products WHERE external_key=?", (external_key,)).fetchone()
     product_id = int(product_row["id"])
@@ -334,21 +355,43 @@ def _upsert_product(conn: sqlite3.Connection, item: dict[str, Any], index: int) 
     return product_id, len(active_variant_keys)
 
 
+def _parse_json_file(source: Path, label: str, default: Any) -> tuple[Any, str] | None:
+    """Read a JSON file safely. Return None for missing or empty files.
+
+    Empty legacy files are treated as "no data" and never clear database rows.
+    Malformed JSON raises a readable error instead of crashing a running bot.
+    """
+    if not source.is_file():
+        return None
+    raw = source.read_bytes()
+    if not raw.strip():
+        return None
+    try:
+        payload = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        detail = ""
+        if isinstance(exc, json.JSONDecodeError):
+            detail = f" (baris {exc.lineno}, kolom {exc.colno})"
+        raise ValueError(f"{label} bukan JSON valid: {source}{detail}") from exc
+    if payload in (None, {}, []):
+        return None
+    return payload, _sha256_bytes(raw)
+
+
 def import_inventory_json(base_dir: str | Path | None = None, db_path: str | Path | None = None, force: bool = False) -> dict[str, int]:
     """Import Data/stock_barang.json. Existing database records are updated by stable key."""
     base, data_dir, _asset_dir = _paths(base_dir)
     source = data_dir / "stock_barang.json"
-    if not source.is_file():
+    parsed = _parse_json_file(source, "Data stok", None)
+    if parsed is None:
         return {"products": 0, "variants": 0, "skipped": 1}
-    raw = source.read_bytes()
-    digest = _sha256_bytes(raw)
-    try:
-        payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Data stok bukan JSON valid: {source}") from exc
+    payload, digest = parsed
     items = payload.get("barang", []) if isinstance(payload, dict) else payload
     if not isinstance(items, list):
         raise ValueError("Data/stock_barang.json harus berupa objek dengan kunci 'barang' berisi list.")
+    items = [item for item in items if isinstance(item, dict)]
+    if not items:
+        return {"products": 0, "variants": 0, "skipped": 1}
 
     with closing(connect(db_path or (data_dir / "umkm.db"))) as conn:
         if _migration_current(conn, "Data/stock_barang.json", digest, force):
@@ -380,14 +423,10 @@ def import_faq_json(base_dir: str | Path | None = None, db_path: str | Path | No
     """Import the existing category -> pertanyaan/jawaban/kata_kunci JSON format."""
     _base, data_dir, _asset_dir = _paths(base_dir)
     source = data_dir / "faq.json"
-    if not source.is_file():
+    parsed = _parse_json_file(source, "Data FAQ", {})
+    if parsed is None:
         return {"categories": 0, "questions": 0, "skipped": 1}
-    raw = source.read_bytes()
-    digest = _sha256_bytes(raw)
-    try:
-        payload = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Data FAQ bukan JSON valid: {source}") from exc
+    payload, digest = parsed
     if not isinstance(payload, dict):
         raise ValueError("Data/faq.json harus berupa objek JSON per kategori.")
 
@@ -399,6 +438,15 @@ def import_faq_json(base_dir: str | Path | None = None, db_path: str | Path | No
             for category_index, (category, category_data) in enumerate(payload.items()):
                 if not isinstance(category_data, dict):
                     continue
+                questions = category_data.get("pertanyaan", [])
+                answers = category_data.get("jawaban", "")
+                keywords = category_data.get("kata_kunci", [])
+                if not isinstance(questions, list):
+                    questions = [questions] if _text(questions) else []
+                valid_questions = [(i, _text(q)) for i, q in enumerate(questions) if _text(q)]
+                if not valid_questions:
+                    # Do not erase existing answers when the legacy entry is empty.
+                    continue
                 conn.execute(
                     "INSERT INTO faq_categories(name, sort_order) VALUES (?, ?) "
                     "ON CONFLICT(name) DO UPDATE SET sort_order=excluded.sort_order",
@@ -407,17 +455,9 @@ def import_faq_json(base_dir: str | Path | None = None, db_path: str | Path | No
                 category_row = conn.execute("SELECT id FROM faq_categories WHERE name=? COLLATE NOCASE", (_text(category) or "Lainnya",)).fetchone()
                 category_id = int(category_row["id"])
                 category_count += 1
-                questions = category_data.get("pertanyaan", [])
-                answers = category_data.get("jawaban", "")
-                keywords = category_data.get("kata_kunci", [])
-                if not isinstance(questions, list):
-                    questions = [questions] if _text(questions) else []
                 # On an authoritative FAQ JSON change, replace items in this category so deletions are reflected.
                 conn.execute("DELETE FROM faq_items WHERE category_id=?", (category_id,))
-                for question_index, question in enumerate(questions):
-                    q = _text(question)
-                    if not q:
-                        continue
+                for question_index, q in valid_questions:
                     if isinstance(answers, list):
                         answer = _text(answers[question_index]) if question_index < len(answers) else ""
                     else:
@@ -428,8 +468,9 @@ def import_faq_json(base_dir: str | Path | None = None, db_path: str | Path | No
                         (category_id, q, answer, json.dumps(keyword_list, ensure_ascii=False), question_index),
                     )
                     question_count += 1
-            _save_migration(conn, "Data/faq.json", digest, question_count)
-    return {"categories": category_count, "questions": question_count, "skipped": 0}
+            if question_count:
+                _save_migration(conn, "Data/faq.json", digest, question_count)
+    return {"categories": category_count, "questions": question_count, "skipped": 0 if question_count else 1}
 
 
 def _record_created_at(record: dict[str, Any]) -> str:
@@ -440,16 +481,15 @@ def _record_created_at(record: dict[str, Any]) -> str:
 def _import_records(source: Path, table: str, base_dir: Path, db_path: str | Path | None, force: bool) -> dict[str, int]:
     if table not in {"complaints", "ratings"}:
         raise ValueError("Tabel impor tidak diperbolehkan.")
-    if not source.is_file():
+    parsed = _parse_json_file(source, f"Berkas {source.name}", [])
+    if parsed is None:
         return {"records": 0, "skipped": 1}
-    raw = source.read_bytes()
-    digest = _sha256_bytes(raw)
-    try:
-        records = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Berkas {source.name} bukan JSON valid.") from exc
+    records, digest = parsed
     if not isinstance(records, list):
         raise ValueError(f"{source.name} harus berisi array JSON.")
+    records = [record for record in records if isinstance(record, dict)]
+    if not records:
+        return {"records": 0, "skipped": 1}
     target_db = db_path or (base_dir / "Data" / "umkm.db")
     with closing(connect(target_db)) as conn:
         source_key = f"Data/{source.name}"
@@ -521,6 +561,9 @@ def get_inventory_legacy(db_path: str | Path | None = None) -> list[dict[str, An
                 "nama": row["name"],
                 "kategori": row["category_name"],
                 "ukuran": row["size_text"],
+                "kelompok_usia": row["age_group"],
+                "shopee_product_url": row["shopee_product_url"],
+                "tokopedia_product_url": row["tokopedia_product_url"],
                 "harga": row["price"] if row["price"] is not None else 0,
                 "stok": row["stock"],
                 "warna": [{"nama": v["color"], "stok": v["stock"], **({"sku": v["sku"]} if v["sku"] else {})} for v in variants],
@@ -552,6 +595,7 @@ def get_faq_legacy(db_path: str | Path | None = None) -> dict[str, dict[str, Any
 def add_product(
     name: str, category: str, *, size: str = "", price: int | None = None,
     stock: int | None = None, description: str = "", external_key: str | None = None,
+    age_group: str = "", shopee_product_url: str = "", tokopedia_product_url: str = "",
     colors: Iterable[dict[str, Any] | str] = (), db_path: str | Path | None = None,
 ) -> int:
     """Insert/update one product and its color variants; returns product ID."""
@@ -570,12 +614,19 @@ def add_product(
         category_id = _upsert_category(conn, category)
         now = _now()
         conn.execute(
-            """INSERT INTO products(external_key, category_id, name, description, size_text, price, stock, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """INSERT INTO products(external_key, category_id, name, description, size_text,
+                                    age_group, shopee_product_url, tokopedia_product_url,
+                                    price, stock, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(external_key) DO UPDATE SET category_id=excluded.category_id,
                  name=excluded.name, description=excluded.description, size_text=excluded.size_text,
+                 age_group=excluded.age_group,
+                 shopee_product_url=excluded.shopee_product_url,
+                 tokopedia_product_url=excluded.tokopedia_product_url,
                  price=excluded.price, stock=excluded.stock, updated_at=excluded.updated_at""",
-            (key, category_id, name, _text(description), _text(size), price_value, stock_value, now),
+            (key, category_id, name, _text(description), _text(size),
+             _text(age_group), _text(shopee_product_url), _text(tokopedia_product_url),
+             price_value, stock_value, now),
         )
         product_id = int(conn.execute("SELECT id FROM products WHERE external_key=?", (key,)).fetchone()["id"])
         for color_entry in colors:
