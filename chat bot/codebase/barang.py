@@ -462,6 +462,12 @@ def daftar_handler_barang(bot, layanan):
     return {
         "mulai_cari_barang": mulai_cari_barang,
         "buka_menu_barang": buka_menu_barang,
+        "pilih_kategori": pilih_kategori,
+        "cari_barang": cari_barang,
+        "format_pilihan_kategori": format_pilihan_kategori,
+        "cocokkan_produk_warna": cocokkan_produk_warna,
+        "pesan_hasil_produk": pesan_hasil_produk,
+        "buat_markup_hasil_produk": buat_markup_hasil_produk,
         "buat_markup_marketplace": buat_markup_marketplace,
         "daftar_tombol_beli_produk": daftar_tombol_beli_produk,
         "daftar_tombol_toko": daftar_tombol_toko

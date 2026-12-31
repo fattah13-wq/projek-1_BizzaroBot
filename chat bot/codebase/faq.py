@@ -334,5 +334,13 @@ def daftar_handler_faq(bot, layanan):
         )
 
     return {
-        "mulai_faq": mulai_faq
+        "mulai_faq": mulai_faq,
+        "tombol_faq": tombol_faq,
+        "proses_kategori_faq": proses_kategori_faq,
+        "jawab_pertanyaan_faq": jawab_pertanyaan_faq,
+        "mulai_input_faq": mulai_input_faq,
+        "proses_pertanyaan_bebas": proses_pertanyaan_bebas,
+        "normalisasi_teks_pertanyaan": normalisasi_teks_pertanyaan,
+        "cari_faq_terbaik": cari_faq_terbaik,
+        "buat_markup_jawaban_faq": buat_markup_jawaban_faq
     }

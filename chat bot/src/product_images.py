@@ -1,10 +1,45 @@
-"""Helpers to find the Bizzaro brand and product images used by the Telegram bot."""
+"""Resolusi gambar produk BIZZARO berdasarkan kategori dan warna.
+
+Aturan nama file mengikuti aset yang sudah ada di `src/assets/foto/`:
+- `products/raincoat-{warna}.png` untuk Ponco dan Ponco Celana Anak.
+- `products/rainsuit-{warna}.png` untuk Setelan Dewasa dan Setelan Anak.
+- `model/model-adult.png` dan `model/model-child.png` untuk pratinjau kategori.
+
+Gambar anak memakai foto keluarga produk yang sama dengan Bot-1 karena arsip
+aset tidak memiliki potongan khusus per warna untuk kategori anak.
+"""
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).resolve().parent / "assets" / "foto"
+
+PREFIKS_KATEGORI = {
+    "setelan dewasa": "rainsuit",
+    "setelan anak": "rainsuit",
+    "ponco": "raincoat",
+    "ponco celana anak": "raincoat",
+}
+
+KATEGORI_ANAK = {"setelan anak", "ponco celana anak"}
+
+# Nama warna yang dinormalisasi -> bagian nama file gambar.
+SLUG_WARNA = {
+    "hitam": "hitam",
+    "black": "hitam",
+    "krem": "krem",
+    "cream": "krem",
+    "sage": "sage",
+    "dusty pink": "dusty",
+    "dusty": "dusty",
+    "lilac": "lilac",
+    "army": "army",
+    "blue sky": "skyblue",
+    "skyblue": "skyblue",
+    "burgundy": "burgundy",
+    "navy": "navy",
+}
 
 
 def _normalize(value: object) -> str:
@@ -14,65 +49,42 @@ def _normalize(value: object) -> str:
 
 
 def brand_logo_path() -> Path | None:
-    """Return Bizzaro's brand logo, or None if it has not been installed."""
+    """Kembalikan path logo BIZZARO, atau None jika aset belum tersedia."""
     path = ASSET_DIR / "brand" / "image-brand.png"
     return path if path.is_file() else None
 
 
-def product_photo_path(category: object, color: object = None) -> Path | None:
-    """Return the best supplied photo for a category/color without guessing stocks.
+def category_preview_path(category: object) -> Path | None:
+    """Kembalikan foto model untuk pratinjau kategori (tanpa warna)."""
+    category_key = _normalize(category)
+    if category_key not in PREFIKS_KATEGORI:
+        return None
+    nama_file = "model-child.png" if category_key in KATEGORI_ANAK else "model-adult.png"
+    path = ASSET_DIR / "model" / nama_file
+    return path if path.is_file() else None
 
-    The supplied archive has color-specific adult images for raincoats and rainsuits.
-    The child categories use the supplied child-model reference photo because the
-    archive does not include separate child product cutouts for each color.
+
+def product_photo_path(category: object, color: object = None) -> Path | None:
+    """Kembalikan file gambar yang cocok untuk kategori dan warna tertentu.
+
+    Pencocokan warna bersifat persis setelah normalisasi (huruf besar/kecil dan
+    spasi ganda diabaikan). Jika gambar untuk warna tersebut tidak ada, fungsi
+    mengembalikan None agar pemanggil dapat memakai fallback teks tanpa
+    menampilkan foto produk yang salah.
     """
     category_key = _normalize(category)
-    color_key = _normalize(color)
-    color_files = {
-        "hitam": "hitam",
-        "krem": "krem",
-        "sage": "sage",
-        "dusty pink": "dusty",
-        "dusty": "dusty",
-        "lilac": "lilac",
-        "army": "army",
-        "blue sky": "skyblue",
-        "sky blue": "skyblue",
-        "skyblue": "skyblue",
-        "burgundy": "burgundy",
-        "navy": "navy",
-    }
-
-    # The source image archive provides generic child-model photos, not each
-    # child size/color cutout. Don't pretend an adult cutout is a child product.
-    if category_key in {"setelan anak", "ponco celana anak"}:
-        # Use the generic child model only as a category preview. The photo pack
-        # has no matching cutout for every child color, so do not show it as if it
-        # were the exact selected color.
-        if color_key:
-            return None
-        child_image = ASSET_DIR / "model" / "model-child.png"
-        return child_image if child_image.is_file() else None
-
-    if category_key == "ponco":
-        prefix = "raincoat"
-    elif category_key == "setelan dewasa":
-        # On category selection (before a color is chosen), show the supplied adult model.
-        if not color_key:
-            adult_model = ASSET_DIR / "model" / "model-adult.png"
-            if adult_model.is_file():
-                return adult_model
-        prefix = "rainsuit"
-    else:
+    prefix = PREFIKS_KATEGORI.get(category_key)
+    if not prefix:
         return None
 
-    # Use Sage as the generic Ponco sample because that color exists in current
-    # inventory; exact searches always map to their requested color below.
-    color_file = color_files.get(color_key, "sage")
-    selected = ASSET_DIR / "products" / f"{prefix}-{color_file}.png"
-    if selected.is_file():
-        return selected
+    color_key = _normalize(color)
+    if not color_key:
+        return category_preview_path(category_key)
 
-    # Fallback for incomplete asset installs: first matching product picture.
-    fallback = ASSET_DIR / "products" / f"{prefix}-navy.png"
-    return fallback if fallback.is_file() else None
+    slug = SLUG_WARNA.get(color_key)
+    if not slug:
+        # Warna di luar daftar resmi tidak boleh menebak file lain.
+        return None
+
+    path = ASSET_DIR / "products" / f"{prefix}-{slug}.png"
+    return path if path.is_file() else None

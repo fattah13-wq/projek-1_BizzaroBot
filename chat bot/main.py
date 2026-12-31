@@ -1,16 +1,17 @@
-
 import os
 import re
-import json
 import telebot
 
 # Menghubungkan modul database
 from src.database import (
     init_db,
+    import_legacy_json,
     get_inventory_legacy,
     get_faq_legacy,
     append_record_compat
 )
+from src.config import ambil_konfigurasi_toko
+from src.product_images import product_photo_path
 from datetime import datetime
 from urllib.parse import quote
 from dotenv import load_dotenv
@@ -26,8 +27,8 @@ from codebase.admin import daftar_handler_admin
 
 # Menentukan lokasi folder project
 lokasi_project = os.path.dirname(os.path.abspath(__file__))
-# Menyiapkan database SQLite
-DB_PATH = os.path.join(
+# Menyiapkan database SQLite (dapat diarahkan ke file lain lewat env untuk pengujian)
+DB_PATH = os.getenv("BIZZARO_DB_PATH") or os.path.join(
     lokasi_project,
     "Data",
     "umkm.db"
@@ -37,6 +38,16 @@ init_db(
     db_path=DB_PATH,
     base_dir=lokasi_project
 )
+
+# Impor data referensi secara idempoten. File kosong/tidak ada dilewati dan
+# database yang sudah berisi tidak ditimpa oleh data kosong.
+try:
+    import_legacy_json(
+        base_dir=lokasi_project,
+        db_path=DB_PATH
+    )
+except (ValueError, OSError) as e:
+    print("Peringatan migrasi data:", e)
 
 # Mengambil konfigurasi dari file .env
 load_dotenv(os.path.join(lokasi_project, ".env"))
@@ -57,7 +68,6 @@ except Exception as e:
     print("Koneksi Telegram gagal:", e)
 
 
-# MEMBACA DATA PRODUK
 # MEMBACA DATA PRODUK DARI SQLITE
 def ambil_data_barang():
     return get_inventory_legacy(db_path=DB_PATH)
@@ -66,28 +76,17 @@ def ambil_data_barang():
 daftar_barang = ambil_data_barang()
 
 
-# KONFIGURASI TOKO
-def ambil_konfigurasi_toko():
-    return {
-        "shopee_store_url": os.getenv("SHOPEE_STORE_URL"),
-        "tokopedia_store_url": os.getenv("TOKOPEDIA_STORE_URL"),
-        "shopee_product_url": os.getenv("SHOPEE_PRODUCT_URL"),
-        "tokopedia_product_url": os.getenv("TOKOPEDIA_PRODUCT_URL")
-    }
-
-
+# KONFIGURASI TOKO (terpusat di src/config.py, dapat ditimpa lewat .env)
 KONFIGURASI_TOKO = ambil_konfigurasi_toko()
 
 
-# KELOMPOK USIA PRODUK
+# KELOMPOK USIA PRODUK (fallback bila database belum menyimpan kelompok usia)
 KELOMPOK_USIA_KATEGORI = {
     "setelan dewasa": "Dewasa",
     "ponco": "Dewasa",
     "setelan anak": "Anak-anak",
     "ponco celana anak": "Anak-anak"
 }
-
-
 
 
 # MEMBACA DATA FAQ DARI SQLITE
@@ -118,6 +117,7 @@ WHATSAPP_NUMBER = normalisasi_nomor_whatsapp(
 if not WHATSAPP_NUMBER:
     print("Peringatan: Nomor WhatsApp admin belum diatur.")
 
+
 # MEMBUAT LINK WHATSAPP
 def buat_link_whatsapp(pesan):
     if not WHATSAPP_NUMBER:
@@ -132,7 +132,6 @@ def buat_link_whatsapp(pesan):
 
 
 # MEMBUAT TOMBOL WHATSAPP
-
 def buat_tombol_whatsapp(
     pesan,
     label="Hubungi Admin via WhatsApp"
@@ -177,8 +176,6 @@ def tambah_tombol_whatsapp(
 
 
 # TEMPLATE PESAN WHATSAPP
-
-
 def pesan_whatsapp_pertanyaan(pertanyaan):
     return (
         "Halo Admin BIZZARO,\n\n"
@@ -219,80 +216,19 @@ def pesan_whatsapp_komplain(isi_komplain):
         f"{isi_komplain}"
     )
 
-# KONFIGURASI GAMBAR PRODUK
-LOKASI_GAMBAR_PRODUK = os.path.join(
-    lokasi_project,
-    "src",
-    "assets",
-    "foto",
-    "products"
-)
 
-PREFIKS_GAMBAR_KATEGORI = {
-    "setelan dewasa": "rainsuit",
-    "setelan anak": "rainsuit",
-    "ponco": "raincoat",
-    "ponco celana anak": "raincoat"
-}
-
-# ALIAS NAMA WARNA
-ALIAS_WARNA_GAMBAR = {
-    "hitam": ["hitam", "black"],
-    "black": ["black", "hitam"],
-    "krem": ["krem", "cream"],
-    "cream": ["cream", "krem"],
-    "dusty-pink": ["dusty-pink", "dusty"],
-    "dusty": ["dusty", "dusty-pink"],
-    "blue-sky": ["blue-sky", "skyblue", "sky-blue"],
-    "skyblue": ["skyblue", "blue-sky", "sky-blue"]
-}
-
-
-
-# NORMALISASI NAMA WARNA
-def normalisasi_nama_warna(nama_warna):
-    return re.sub(
-        r"[^a-z0-9]+",
-        "-",
-        (nama_warna or "").strip().casefold()
-    ).strip("-")
-
-# MENCARI LOKASI GAMBAR PRODUK
+# MENCARI LOKASI GAMBAR PRODUK (resolusi ada di src/product_images.py)
 def ambil_lokasi_gambar_barang(barang, warna):
-    if warna is None:
+    if not isinstance(barang, dict) or not isinstance(warna, dict):
         return None
 
-    kategori = (
-        barang.get("kategori") or ""
-    ).strip().casefold()
-
-    prefiks = PREFIKS_GAMBAR_KATEGORI.get(kategori)
-
-    if not prefiks:
-        return None
-
-    nama_warna = normalisasi_nama_warna(
+    lokasi = product_photo_path(
+        barang.get("kategori"),
         warna.get("nama")
     )
 
-    if not nama_warna:
-        return None
+    return str(lokasi) if lokasi else None
 
-    kandidat_warna = ALIAS_WARNA_GAMBAR.get(
-        nama_warna,
-        [nama_warna]
-    )
-
-    for kandidat in kandidat_warna:
-        lokasi_gambar = os.path.join(
-            LOKASI_GAMBAR_PRODUK,
-            f"{prefiks}-{kandidat}.png"
-        )
-
-        if os.path.isfile(lokasi_gambar):
-            return lokasi_gambar
-
-    return None
 
 # STEP HANDLER
 def bersihkan_step(chat_id):
@@ -307,6 +243,7 @@ def daftarkan_step(pesan, fungsi, *args):
         fungsi,
         *args
     )
+
 
 # MENGAMBIL PERINTAH TELEGRAM
 def ambil_perintah(teks):

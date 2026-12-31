@@ -104,5 +104,6 @@ def daftar_handler_komplain(bot, layanan):
         )
 
     return {
-        "tanya_komplain": tanya_komplain
+        "tanya_komplain": tanya_komplain,
+        "simpan_komplain": simpan_komplain
     }

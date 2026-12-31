@@ -74,5 +74,6 @@ def daftar_handler_penilaian(bot, layanan):
 
     return {
         "tanya_penilaian": tanya_penilaian,
-        "simpan_penilaian": simpan_penilaian
+        "simpan_penilaian": simpan_penilaian,
+        "simpan_data_penilaian": simpan_data_penilaian
     }
