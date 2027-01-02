@@ -19,14 +19,14 @@ def daftar_handler_admin(bot, layanan):
         if markup:
             pesan_admin = (
                 "📞 HUBUNGI ADMIN BIZZARO\n\n"
-                "Apabila membutuhkan bantuan lebih lanjut atau memiliki "
+                "Jika anda  membutuhkan bantuan lebih lanjut atau memiliki "
                 "pertanyaan khusus, silakan hubungi admin kami melalui "
                 "WhatsApp."
             )
         else:
             pesan_admin = (
                 "📞 HUBUNGI ADMIN BIZZARO\n\n"
-                "Apabila membutuhkan bantuan lebih lanjut atau memiliki "
+                "Jika anda membutuhkan bantuan lebih lanjut atau memiliki "
                 "pertanyaan khusus, silakan hubungi admin kami melalui "
                 "kontak yang tersedia."
             )
